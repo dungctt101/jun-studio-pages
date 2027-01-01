@@ -3,7 +3,7 @@
   TikTok only takes https redirect URIs. Host this page on https (GitHub Pages: put docs/pages/ in a public repo and turn
   on Pages, or copy this folder to any static host), register its URL as the Redirect URI in the TikTok developer portal
   and in the app (TikTok → Kết nối). It forwards TikTok's answer (?code=…&state=…) to the app's own callback on this
-  computer. Change APP if the app does not run on localhost:3000.
+  computer, or to the LAN address the sign-in started from (carried in `state`).
 -->
 <html lang="vi">
 <meta charset="utf-8">
@@ -12,8 +12,18 @@
 <body style="font-family:system-ui;background:#0b0f19;color:#e5e7eb;display:grid;place-items:center;height:100vh;margin:0">
 <p id="msg">Đang quay lại app…</p>
 <script>
-  var APP = 'http://localhost:3000/api/tiktok/auth/callback';
-  if (location.search) location.replace(APP + location.search);
+  // The app puts its own address after the dot in `state` (base64url): a phone on the LAN signs in too. Only a local
+  // address is followed; anything else goes to this computer's localhost.
+  var APP = 'http://localhost:3000';
+  try {
+    var st = new URLSearchParams(location.search).get('state') || '';
+    var enc = st.split('.')[1];
+    if (enc) {
+      var o = atob(enc.replace(/-/g, '+').replace(/_/g, '/'));
+      if (/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(:\d+)?$/.test(o)) APP = o;
+    }
+  } catch (e) { /* localhost */ }
+  if (location.search) location.replace(APP + '/api/tiktok/auth/callback' + location.search);
   else document.getElementById('msg').textContent = 'Trang này chỉ dùng để TikTok chuyển về app.';
 </script>
 </body>
