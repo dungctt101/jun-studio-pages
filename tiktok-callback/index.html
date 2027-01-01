@@ -1,0 +1,20 @@
+<!doctype html>
+<!--
+  TikTok only takes https redirect URIs. Host this page on https (GitHub Pages: put docs/pages/ in a public repo and turn
+  on Pages, or copy this folder to any static host), register its URL as the Redirect URI in the TikTok developer portal
+  and in the app (TikTok → Kết nối). It forwards TikTok's answer (?code=…&state=…) to the app's own callback on this
+  computer. Change APP if the app does not run on localhost:3000.
+-->
+<html lang="vi">
+<meta charset="utf-8">
+<title>Đang quay lại app…</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<body style="font-family:system-ui;background:#0b0f19;color:#e5e7eb;display:grid;place-items:center;height:100vh;margin:0">
+<p id="msg">Đang quay lại app…</p>
+<script>
+  var APP = 'http://localhost:3000/api/tiktok/auth/callback';
+  if (location.search) location.replace(APP + location.search);
+  else document.getElementById('msg').textContent = 'Trang này chỉ dùng để TikTok chuyển về app.';
+</script>
+</body>
+</html>
